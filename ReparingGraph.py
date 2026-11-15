@@ -301,18 +301,18 @@ def create_node(G, asset, type):
         if "lv_rural" in asset["profile"] or "lv_semiurb" in asset["profile"] or "lv_urban" in asset["profile"]:
             return G
         if type == "storage":
-            asset_name = f"{vl}_Bat_{asset["profile"]}_{subnet}"
+            asset_name = f"{vl}_Bat_{asset['profile']}_{subnet}"
         elif type != "load":
-            asset_name = f"{vl}_{asset["profile"]}_{subnet}"
+            asset_name = f"{vl}_{asset['profile']}_{subnet}"
         else:
-            asset_name = f"{vl}_Load_{asset["profile"]}_{subnet}"
+            asset_name = f"{vl}_Load_{asset['profile']}_{subnet}"
     else:
         if "switch" in name or "Switch" in name:
             asset_name = sub(r'MV\d+\.\d+ loop_line_switch (\d+)\.(\d+)', r'switch_\1\2', name)
         else:
             raise ValueError("no rule for this asset")
     pos = G.nodes[bus]['pos']
-    pos = (pos[0], pos[0] + 1)
+    pos = (pos[0], pos[1] + 0.0001)
     if "p_mw" in asset:
         p_mw = asset["p_mw"]
         G.add_node(asset_name, pos=pos, p_mw=p_mw, type=type)
@@ -466,5 +466,5 @@ MG = determine_type(G, net)
 G = PhysGraph(MG)
 G = repairing_graph(G, MH)
 
-file2 = f"{sb_code}_fixed.pkl"
+file2 = f"{sb_code}_fixed2.pkl"
 pickle.dump(G, open(file2, "wb"))

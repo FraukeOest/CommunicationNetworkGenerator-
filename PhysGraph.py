@@ -238,6 +238,7 @@ class PhysGraph(nx.Graph):
                 legend: determined if legend for graph should be shown
         """
         pos = nx.get_node_attributes(self, 'pos')
+        #pos = nx.spring_layout(self, seed=42, iterations=200)
         color_map = []
         size_map = []
         big_node = 100

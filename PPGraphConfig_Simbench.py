@@ -233,7 +233,7 @@ def predetermine_simbench_sampled(router_reduced=False, r_n=1, w_geo=1, w_hops=1
     """only generates a graph once for one parameterization combination.
     If it already exists, it loads the pickled graph"""
 
-    graph_type = "1-MVLV-urban-all-2-no_sw_fixed.pkl" #1-MVLV-rural-all-0-no_sw_fixed.pkl" #"1-MVLV-urban-all-2-no_sw_fixed.pkl"
+    graph_type = "1-MVLV-urban-all-2-no_sw_fixed2.pkl" #1-MVLV-rural-all-0-no_sw_fixed.pkl" #"1-MVLV-urban-all-2-no_sw_fixed.pkl"
     graph_name = (f"{graph_type}_reducted={router_reduced}_r_n={r_n}_w_geo={w_geo}_w_hops={ w_hops}_w_degrees={w_degree}"
                   f"_comp_factor={comp_factor}_br_edge={br_edge}_core={br_core}.pkl")
     cwd = Path.cwd()
@@ -349,11 +349,10 @@ if __name__ == '__main__':
     # # #grid0 = '1-LV-rural1--1-no_sw'
 
     print("load graph")
-    file = "1-MVLV-rural-all-2-no_sw_fixed.pkl"
-    with open(file, 'rb') as outfile:
-        MG = pickle.load(outfile)
+
     print("create phys graph")
-    graph = Cigre_Sampled(MG=MG, router_reduced=1)
+    graph = predetermine_simbench_sampled(router_reduced=0.5, r_n=0.3, w_geo=1, w_hops=0, w_degree=0, comp_factor=50, br_edge=3000, br_core=1000)
+    #graph = Cigre_Sampled(MG=MG, router_reduced=1)
     print(f"diamater: {nx.diameter(graph)}")
     # cycles = list(nx.minimum_cycle_basis(graph))
     # print(f"number of cycles: {len(cycles)}"
@@ -374,6 +373,6 @@ if __name__ == '__main__':
              'router': len([ot for ot in graph.routers]),
              }
     print(stats)
-    #G.plot(legend=True)
+    #graph.plot(legend=True)
 
 
