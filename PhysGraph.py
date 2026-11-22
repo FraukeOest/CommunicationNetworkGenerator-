@@ -247,7 +247,7 @@ class PhysGraph(nx.Graph):
         fig, ax = plt.subplots(num="Physical Graph", figsize=figure_size_p)
         cmap=plt.cm.RdYlGn.reversed()
         for node in self:
-            if search(r'R\d+', node) or search(r'RC\d+', node):
+            if search(r'R\d+', node) or search(r'RC\d+', node) or search(r'R_\d+', node):
                 color_map.append('lightgray')
                 size_map.append(big_node)
             elif search(r'Backbone', node):

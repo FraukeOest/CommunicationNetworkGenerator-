@@ -280,7 +280,7 @@ def Cigre_Sampled(router_reduced=1, rel_n_crosslinks=1,w_geo=1, w_hops= 1, w_deg
         r_pos = nx.get_node_attributes(G, 'pos')[router]
         s = f"S{router_number}"
 
-        G.add_node(s, pos=(r_pos[0] + 1, r_pos[1] + 1))
+        G.add_node(s, pos=(r_pos[0], r_pos[1] + 0.01))
         G.add_edge(s, router, weight=br_core, lat=lat)
         server_with_rank[s] = rank
         res[s] = pi_ressources
@@ -311,14 +311,31 @@ def Cigre_Sampled(router_reduced=1, rel_n_crosslinks=1,w_geo=1, w_hops= 1, w_deg
     logger.info("creating finegrained topology")
     regard_rings = True
     if router_reduced < 1:
+        print("Vor Routerreduktion:")
+        print("Server vorhanden:", sum(s.name in G for s in G.servers))
+        print("Serverknoten im Graphen:",
+              [n for n in G.nodes if str(n).startswith("S")][:10])
+        print("Server insgesamt:", len(G.servers))
         logger.info("reducing routers")
         G = _contract_router(G, router_reduced)
+
+        print("Nach Routerreduktion:")
+        print("Server vorhanden:", sum(s.name in G for s in G.servers))
+        print("Serverknoten im Graphen:",
+              [n for n in G.nodes if str(n).startswith("S")][:10])
+        print("Server insgesamt:", len(G.servers))
+        logger.info("reducing routers")
     #    create small worlds
     if regard_rings:
         logger.info("calculating rings")
         cycle_edges = list(nx.minimum_cycle_basis(G, weight=None))
         print(len(cycle_edges))
         print(cycle_edges)
+        print("Nach regard rings:")
+        print("Server vorhanden:", sum(s.name in G for s in G.servers))
+        print("Serverknoten im Graphen:",
+              [n for n in G.nodes if str(n).startswith("S")][:10])
+        print("Server insgesamt:", len(G.servers))
     else:
         router = [n for n in G.nodes() if "R" in n]
         cycle_edges = [router]
@@ -329,6 +346,11 @@ def Cigre_Sampled(router_reduced=1, rel_n_crosslinks=1,w_geo=1, w_hops= 1, w_deg
         crossy_list = determine_crossconnection(G, nodes_list=cycle, r_n=rel_n_crosslinks, a=w_geo, b=w_hops, c=w_degree)
         G.cross_connections.extend(list(crossy_list))
         G = add_crossconnetions(G, crossy_list, br_core)
+        print("Nach cross connections:")
+        print("Server vorhanden:", sum(s.name in G for s in G.servers))
+        print("Serverknoten im Graphen:",
+              [n for n in G.nodes if str(n).startswith("S")][:10])
+        print("Server insgesamt:", len(G.servers))
 
     for u ,v, d in G.edges(data=True):
         if "weight" not in G[u][v]:
@@ -351,7 +373,7 @@ if __name__ == '__main__':
     print("load graph")
 
     print("create phys graph")
-    graph = predetermine_simbench_sampled(router_reduced=0.5, r_n=0.3, w_geo=1, w_hops=0, w_degree=0, comp_factor=50, br_edge=3000, br_core=1000)
+    graph = predetermine_simbench_sampled(router_reduced=1, r_n=0.3, w_geo=1, w_hops=0, w_degree=0, comp_factor=50, br_edge=3000, br_core=1000,regenerate=False)
     #graph = Cigre_Sampled(MG=MG, router_reduced=1)
     print(f"diamater: {nx.diameter(graph)}")
     # cycles = list(nx.minimum_cycle_basis(graph))
