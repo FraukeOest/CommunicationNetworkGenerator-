@@ -231,7 +231,7 @@ class PhysGraph(nx.Graph):
 
 
 
-    def plot(self, utilization:list=None, legend=True):
+    def plot(self, utilization:list=None, legend=True, only_routers_and_servers:bool=False):
         """Plot the Communication Graph
             Params:
                 utilization: list of edge utilization / traffic (communication load on line / bitrate capacity of the line)
@@ -243,7 +243,7 @@ class PhysGraph(nx.Graph):
         size_map = []
         big_node = 100
         small_node = 50
-        figure_size_p = (16, 10)
+        figure_size_p = (16, 10) #16,10
         fig, ax = plt.subplots(num="Physical Graph", figsize=figure_size_p)
         cmap=plt.cm.RdYlGn.reversed()
         for node in self:
@@ -293,6 +293,7 @@ class PhysGraph(nx.Graph):
         for key, value in mixed_label.items():
             mixed_label[key] = (weight_labels[key] / 1000, latency_labels[key])
         if utilization:
+
             utilization_np = np.array(utilization)
             U = nx.from_numpy_array(utilization_np, nodelist=self.nodes())
             for u, v in self.edges():
@@ -317,22 +318,30 @@ class PhysGraph(nx.Graph):
             nx.draw(self, pos, with_labels=False, font_weight='bold', node_size=size_map, font_size=8,
                     node_color=color_map)
 
-            legend_colors = dict(
-                {'lightgray': 'router', 'lightblue': 'server', 'lightgreen': 'DER',
-                 'lightcoral': 'load', 'palevioletred': 'trafo',
-                 'darkorchid': 'switch', 'gold': 'battery', 'forestgreen': 'CHP', 'red': 'misc'})
-            legend_nodes = [plt.Line2D([], [], marker='o', color=color, label=label) for color, label in
-                            legend_colors.items()]
-            legend_nodes.append(
-                plt.scatter([], [], s=big_node, marker='o', color='black', label='MV component'))
-            legend_nodes.append(
-                plt.scatter([], [], s=small_node, marker='o', color='black', label='LV component'))
+
+            if not only_routers_and_servers:
+                legend_colors = dict(
+                    {'lightgray': 'router', 'lightblue': 'server', 'lightgreen': 'DER',
+                     'lightcoral': 'load', 'palevioletred': 'trafo',
+                     'darkorchid': 'switch', 'gold': 'battery', 'forestgreen': 'CHP', 'red': 'misc'})
+                legend_nodes = [plt.Line2D([], [], marker='o', color=color, label=label) for color, label in
+                                legend_colors.items()]
+                legend_nodes.append(
+                    plt.scatter([], [], s=big_node, marker='o', color='black', label='MV component'))
+                legend_nodes.append(
+                    plt.scatter([], [], s=small_node, marker='o', color='black', label='LV component'))
+            else:
+                legend_colors = dict(
+                    {'lightgray': 'router', 'lightblue': 'server'})
+                legend_nodes = [plt.Line2D([], [], marker='o', color=color, label=label) for color, label in
+                                legend_colors.items()]
             if legend:
                 plt.legend(handles=legend_nodes)
             #nx.draw_networkx_edge_labels(self, pos, edge_labels=mixed_label, font_size=8)
-        # plt.savefig("Fau_graph_big.png"
+
         plt.tight_layout()
-        plt.show()
+        #plt.show()
+        plt.savefig("BS_Graph.png")
 
 
 

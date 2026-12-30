@@ -280,7 +280,7 @@ def Cigre_Sampled(router_reduced=1, rel_n_crosslinks=1,w_geo=1, w_hops= 1, w_deg
         r_pos = nx.get_node_attributes(G, 'pos')[router]
         s = f"S{router_number}"
 
-        G.add_node(s, pos=(r_pos[0], r_pos[1] + 0.01))
+        G.add_node(s, pos=(r_pos[0], r_pos[1] + 0.001))
         G.add_edge(s, router, weight=br_core, lat=lat)
         server_with_rank[s] = rank
         res[s] = pi_ressources
